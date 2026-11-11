@@ -2,9 +2,6 @@
 
 
 #include "UI/FLBossHealthBarWidget.h"
-
-#include "UI/FLBossHealthBarWidget.h"
-
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
 

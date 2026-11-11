@@ -109,15 +109,10 @@ void UFLBTService_UpdateAIState::TickNode(
 
     BB->SetValueAsFloat(DistanceKey.SelectedKeyName, Distance);
 
-    UE_LOG(LogTemp, Warning, TEXT("Distance %f"), Distance);
-
     const EFLAIState NewState =
         Distance <= CombatRange
         ? EFLAIState::Combat
         : EFLAIState::Chase;
 
-    BB->SetValueAsEnum(
-        AIStateKey.SelectedKeyName,
-        static_cast<uint8>(NewState)
-    );
+    BB->SetValueAsEnum(AIStateKey.SelectedKeyName, static_cast<uint8>(NewState));
 }

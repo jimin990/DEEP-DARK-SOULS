@@ -16,9 +16,7 @@ UFLAttributeSet::UFLAttributeSet()
 	InitStamina(100.f);
 }
 
-void UFLAttributeSet::PostGameplayEffectExecute(
-	const FGameplayEffectModCallbackData& Data
-)
+void UFLAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data)
 {
 	Super::PostGameplayEffectExecute(Data);
 
@@ -31,14 +29,6 @@ void UFLAttributeSet::PostGameplayEffectExecute(
 	if (Data.EvaluatedData.Attribute == GetStaminaAttribute())
 	{
 		SetStamina(FMath::Clamp(GetStamina(), 0.f, GetMaxStamina()));
-
-		UE_LOG(
-			LogTemp,
-			Warning,
-			TEXT("Stamina Changed: %.1f / %.1f"),
-			GetStamina(),
-			GetMaxStamina()
-		);
 
 		return;
 	}

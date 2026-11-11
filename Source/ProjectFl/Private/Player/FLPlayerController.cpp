@@ -14,6 +14,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundBase.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 
 void AFLPlayerController::BeginPlay()
 {
@@ -70,6 +71,9 @@ void AFLPlayerController::OnPossess(APawn* InPawn)
 
 void AFLPlayerController::ShowBossHealthBar(AActor* BossActor)
 {
+
+    UE_LOG(LogTemp, Warning, TEXT("ShowBossHealthBar"));
+    
     if (!BossActor)
     {
         return;
@@ -90,14 +94,17 @@ void AFLPlayerController::ShowBossHealthBar(AActor* BossActor)
             return;
         }
 
+        TRACE_CPUPROFILER_EVENT_SCOPE(BossUI_Create);
+
         BossHealthBarWidget =
             CreateWidget<UFLBossHealthBarWidget>(
                 this,
-                BossHealthBarWidgetClass
+               BossHealthBarWidgetClass
             );
 
         if (BossHealthBarWidget)
         {
+            TRACE_CPUPROFILER_EVENT_SCOPE(BossUI_AddToViewport);
             BossHealthBarWidget->AddToViewport();
         }
     }
@@ -110,6 +117,8 @@ void AFLPlayerController::ShowBossHealthBar(AActor* BossActor)
         //BossHealthBarWidget->SetBossName(FText::FromString(BossActor->GetName()));
     }
 
+    TRACE_CPUPROFILER_EVENT_SCOPE(BossUI_BindAndUpdate);
+
     UnbindBossAttributes();
 
     CurrentBossASC = BossASC;
@@ -117,6 +126,7 @@ void AFLPlayerController::ShowBossHealthBar(AActor* BossActor)
     BindBossAttributes(CurrentBossASC);
 
     UpdateBossHealthBar();
+    
 }
 
 void AFLPlayerController::HideBossHealthBar()

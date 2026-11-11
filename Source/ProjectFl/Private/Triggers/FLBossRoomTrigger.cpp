@@ -2,7 +2,6 @@
 
 
 #include "Triggers/FLBossRoomTrigger.h"
-
 #include "Characters/FLCharacterBoss.h"
 #include "Characters/FLCharacterPlayer.h"
 #include "Components/BoxComponent.h"

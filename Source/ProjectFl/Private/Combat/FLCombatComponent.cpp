@@ -1,5 +1,6 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
+
 #include "Combat/FLCombatComponent.h"
 #include "Characters/FLCharacterBase.h"
 #include "Weapons/FLWeaponDataAsset.h"
@@ -9,10 +10,6 @@
 UFLCombatComponent::UFLCombatComponent()
 {
     PrimaryComponentTick.bCanEverTick = false;
-}
-
-void UFLCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
-{
 }
 
 void UFLCombatComponent::BeginPlay()
@@ -97,30 +94,6 @@ void UFLCombatComponent::EquipWeapon(UFLWeaponDataAsset* InWeaponData)
         OwnerCharacter->WeaponMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     }
 }
-/*
-void UFLCombatComponent::EquipWeapon(UFLWeaponDataAsset* NewWeaponData)
-{
-    if (!NewWeaponData || !OwnerCharacter)
-    {
-        return;
-    }
-
-    WeaponData = NewWeaponData;
-
-    if (OwnerCharacter->WeaponMeshComponent)
-    {
-        OwnerCharacter->WeaponMeshComponent->SetStaticMesh(
-            WeaponData->WeaponMesh
-        );
-
-        OwnerCharacter->WeaponMeshComponent->AttachToComponent(
-            OwnerCharacter->GetMesh(),
-            FAttachmentTransformRules::SnapToTargetNotIncludingScale,
-            WeaponData->AttachSocketName
-        );
-    }
-}
-*/
 
 void UFLCombatComponent::UnequipWeapon()
 {

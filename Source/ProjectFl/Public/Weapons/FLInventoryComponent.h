@@ -32,7 +32,7 @@ public:
 	FOnInventoryChanged OnInventoryChanged;
 
 private:
-	static constexpr int32 MaxWeaponSlotCount = 40;
+	static constexpr int32 MaxWeaponSlotCount = 500;
 
 	UPROPERTY()
 	TArray<TObjectPtr<UFLWeaponDataAsset>> InventoryWeapons;

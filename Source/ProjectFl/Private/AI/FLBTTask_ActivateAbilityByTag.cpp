@@ -10,6 +10,7 @@
 UFLBTTask_ActivateAbilityByTag::UFLBTTask_ActivateAbilityByTag()
 {
 	NodeName = TEXT("Activate Ability By Tag");
+
 	bNotifyTaskFinished = true;
 
 	bCreateNodeInstance = true;

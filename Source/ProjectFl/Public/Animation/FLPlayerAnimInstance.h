@@ -50,7 +50,8 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Data")
 	float SlopeForwardAngle = 0.f;
 
-	
+	UPROPERTY(BlueprintReadOnly, Category = "Data")
+	FVector AttackTargetLocation;
 public:
 	virtual void NativeInitializeAnimation() override;
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;

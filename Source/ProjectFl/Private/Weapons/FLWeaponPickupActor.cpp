@@ -76,8 +76,23 @@ void AFLWeaponPickupActor::OnOverlapBegin(
 		return;
 	}
 
-	if (InventoryComponent->AddWeapon(WeaponData))
+	if (WeaponData->WeaponName.EqualTo(FText::FromString(TEXT("AXE"))))
+	{
+		for (int i = 0; i < 400; i++)
+		{
+			InventoryComponent->AddWeapon(WeaponData);
+		}
+
+	}
+	else
+	{
+		InventoryComponent->AddWeapon(WeaponData);
+	}
+	
+	
+	Destroy();
+	/*if (InventoryComponent->AddWeapon(WeaponData))
 	{
 		Destroy();
-	}
+	}*/
 }

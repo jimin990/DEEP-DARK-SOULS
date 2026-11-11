@@ -5,7 +5,6 @@
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 #include "AbilitySystemComponent.h"
 #include "Characters/FLCharacterBase.h"
-
 #include "AIController.h"
 
 UFLGameplayAbility_Death::UFLGameplayAbility_Death()

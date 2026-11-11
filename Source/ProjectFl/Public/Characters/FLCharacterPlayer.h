@@ -43,15 +43,6 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Input")
 	TObjectPtr<UInputAction> LookAction;
 
-	UPROPERTY(EditAnywhere, Category = "Input")
-	TObjectPtr<UInputAction> AttackAction;
-
-	UPROPERTY(EditAnywhere, Category = "Input")
-	TObjectPtr<UInputAction> DodgeAction;
-
-	UPROPERTY(EditAnywhere, Category = "Input")
-	TObjectPtr<UInputAction> HealAction;
-
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -61,23 +52,8 @@ protected:
 
 	void Move(const FInputActionValue& Value);
 
-	void Attack();
-
-	void Dodge();
-
-	void Heal();
-
-	//GAS
+// GAS
 protected:
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "GAS|Input")
-	FGameplayTag AttackInputTag;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "GAS|Input")
-	FGameplayTag DodgeInputTag;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "GAS|Input")
-	FGameplayTag HealInputTag;
-
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UFLInputConfigDataAsset> InputConfig;
 
@@ -96,4 +72,14 @@ public:
 protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Death")
 	float RespawnDelay = 3.f;
+
+public:
+	UPROPERTY(VisibleAnywhere, Category = "Gird")
+	TObjectPtr<class UGridComponent> GridComponent;
+
+	// е╦╟ы юс╫ц
+	void UpdateAttackTarget();
+
+	UPROPERTY(BlueprintReadOnly, Category = "Data")
+	FVector AttackTargetLocation;
 };

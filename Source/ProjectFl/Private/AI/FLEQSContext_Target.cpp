@@ -2,7 +2,6 @@
 
 
 #include "AI/FLEQSContext_Target.h"
-
 #include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "EnvironmentQuery/EnvQueryTypes.h"

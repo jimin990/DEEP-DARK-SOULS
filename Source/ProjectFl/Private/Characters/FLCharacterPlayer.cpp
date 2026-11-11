@@ -17,9 +17,10 @@
 #include "Input/FLInputConfigDataAsset.h"
 #include "Player/FLPlayerState.h"
 #include "Weapons/FLInventoryComponent.h"
-#include "ProjectFlGameMode.h"
 #include "Kismet/GameplayStatics.h"
 #include "Core/FLGameMode.h"
+#include "Components/GridComponent.h"
+#include "DrawDebugHelpers.h"
 
 AFLCharacterPlayer::AFLCharacterPlayer()
 {
@@ -38,35 +39,34 @@ AFLCharacterPlayer::AFLCharacterPlayer()
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = false;
 	bUseControllerRotationRoll = false;
+
+	//Grid Component
+	//GridComponent = CreateDefaultSubobject<UGridComponent>(TEXT("Grid"));
+
 }
 
 void AFLCharacterPlayer::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
-	if (!IMC || !MoveAction || !LookAction || !DodgeAction || !AttackAction || !HealAction || !InventoryAction)
+	if (!IMC || !MoveAction || !LookAction || !InventoryAction)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("InputAsset is null!"));
 		return;
 	}
 
-	UEnhancedInputComponent* EIC =
-		Cast<UEnhancedInputComponent>(PlayerInputComponent);
+	UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PlayerInputComponent);
 
 	if (!EIC)
 	{
 		return;
 	}
-
+	
 	EIC->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AFLCharacterPlayer::Move);
 	EIC->BindAction(LookAction, ETriggerEvent::Triggered, this, &AFLCharacterPlayer::Look);
-	EIC->BindAction(DodgeAction, ETriggerEvent::Started, this, &AFLCharacterPlayer::Dodge);
-	EIC->BindAction(AttackAction, ETriggerEvent::Started, this, &AFLCharacterPlayer::Attack);
-	EIC->BindAction(HealAction, ETriggerEvent::Started, this, &AFLCharacterPlayer::Heal);
-	EIC->BindAction(InventoryAction,ETriggerEvent::Started,this,&AFLCharacterPlayer::ToggleInventory);
+	EIC->BindAction(InventoryAction, ETriggerEvent::Started, this, &AFLCharacterPlayer::ToggleInventory);
 
-	// InputConfig 를 읽고 태그를 인자로 사용하는 함수로 바인딩
-	/*
+	// InputConfig를 읽고 태그를 인자로 사용하는 함수로 바인딩
 	if (InputConfig)
 	{
 		for (const FFLInputActionTag& InputActionTag : InputConfig->AbilityInputActions)
@@ -85,7 +85,6 @@ void AFLCharacterPlayer::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 			);
 		}
 	}
-	*/
 }
 
 void AFLCharacterPlayer::BeginPlay()
@@ -131,6 +130,8 @@ void AFLCharacterPlayer::Look(const FInputActionValue& Value)
 
 	AddControllerYawInput(Axis.X);
 	AddControllerPitchInput(Axis.Y);
+
+	//UpdateAttackTarget();
 }
 
 void AFLCharacterPlayer::Move(const FInputActionValue& Value)
@@ -151,110 +152,9 @@ void AFLCharacterPlayer::Move(const FInputActionValue& Value)
 
 	AddMovementInput(Forward, Axis.Y);
 	AddMovementInput(Right, Axis.X);
-
 }
 
-void AFLCharacterPlayer::Attack()
-{
-	UE_LOG(LogTemp, Warning, TEXT("Attack!"));
-
-	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
-	if (!ASC || !AttackInputTag.IsValid())
-	{
-		UE_LOG(LogTemp, Warning, TEXT("ASC or InputTag is invalid"));
-		return;
-	}
-
-	for (const FGameplayAbilitySpec& Spec : ASC->GetActivatableAbilities())
-	{
-		if (!Spec.DynamicAbilityTags.HasTagExact(AttackInputTag))
-		{
-			continue;
-		}
-
-		const bool bActivated = ASC->TryActivateAbility(Spec.Handle);
-
-		if (!bActivated)
-		{
-			const FGameplayTag ComboInputTag =
-				FGameplayTag::RequestGameplayTag(TEXT("Event.Attack.Input"));
-
-			FGameplayEventData EventData;
-			EventData.EventTag = ComboInputTag;
-			EventData.Instigator = this;
-			EventData.Target = this;
-
-			const int32 ActivatedCount =
-				ASC->HandleGameplayEvent(ComboInputTag, &EventData);
-
-			UE_LOG(
-				LogTemp,
-				Warning,
-				TEXT("Combo Input Event Sent / Count: %d"),
-				ActivatedCount
-			);
-		}
-
-		return;
-	}
-
-	UE_LOG(
-		LogTemp,
-		Warning,
-		TEXT("Attack Ability not found by InputTag: %s"),
-		*AttackInputTag.ToString()
-	);
-}
-
-void AFLCharacterPlayer::Dodge()
-{
-	UE_LOG(LogTemp, Warning, TEXT("Dodge!"));
-
-	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
-	if (!ASC || !DodgeInputTag.IsValid())
-	{
-		UE_LOG(LogTemp, Warning, TEXT("ASC or InputTag is invalid"));
-		return;
-	}
-
-	for (const FGameplayAbilitySpec& Spec : ASC->GetActivatableAbilities())
-	{
-		if (!Spec.DynamicAbilityTags.HasTagExact(DodgeInputTag))
-		{
-			continue;
-		}
-
-		const bool bActivated = ASC->TryActivateAbility(Spec.Handle);
-
-		return;
-	}
-}
-
-void AFLCharacterPlayer::Heal()
-{
-	UE_LOG(LogTemp, Warning, TEXT("Heal!"));
-
-	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
-	if (!ASC || !HealInputTag.IsValid())
-	{
-		UE_LOG(LogTemp, Warning, TEXT("ASC or InputTag is invalid"));
-		return;
-	}
-
-	for (const FGameplayAbilitySpec& Spec : ASC->GetActivatableAbilities())
-	{
-		if (!Spec.DynamicAbilityTags.HasTagExact(HealInputTag))
-		{
-			continue;
-		}
-
-		const bool bActivated = ASC->TryActivateAbility(Spec.Handle);
-
-		return;
-	}
-}
-
-// 인풋 액션이랑 연결 만드는 중 
+// 인풋 액션이랑 연결
 void AFLCharacterPlayer::AbilityInputPressed(FGameplayTag InputTag)
 {
 	if (!InputTag.IsValid())
@@ -400,5 +300,69 @@ void AFLCharacterPlayer::Die()
 		),
 		RespawnDelay,
 		false
+	);
+}
+
+void AFLCharacterPlayer::UpdateAttackTarget()
+{
+	/*APlayerController* PC =
+		Cast<APlayerController>(GetController());
+
+	if (!PC)
+		return;
+
+	FHitResult Hit;
+
+	if (PC->GetHitResultUnderCursor(
+		ECC_Visibility,
+		false,
+		Hit))
+	{
+		AttackTargetLocation = Hit.ImpactPoint;
+	}
+
+	UE_LOG(LogTemp, Warning, TEXT("%s"), *AttackTargetLocation.ToString());*/
+
+	APlayerController* PC = Cast<APlayerController>(GetController());
+	if (!PC) return;
+
+	APlayerCameraManager* Camera = PC->PlayerCameraManager;
+	if (!Camera) return;
+
+	// 카메라 위치
+	//FVector Start = Camera->GetCameraLocation();
+	FVector Start = GetActorLocation();
+
+	// 카메라가 바라보는 방향
+	FVector Direction = Camera->GetCameraRotation().Vector();
+
+	// 5000cm 거리
+	FVector End = Start + Direction * 500.0f;
+
+	AttackTargetLocation =
+		GetMesh()->GetComponentTransform().InverseTransformPosition(End);
+
+	FHitResult Hit;
+
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(this);
+
+	bool bHit = GetWorld()->LineTraceSingleByChannel(
+		Hit,
+		Start,
+		End,
+		ECC_Visibility,
+		Params
+	);
+
+	DrawDebugLine(
+		GetWorld(),
+		Start,
+		bHit ? Hit.ImpactPoint : End,
+		bHit ? FColor::Green : FColor::Red,
+		false,
+		2.0f,
+		0,
+		2.0f
 	);
 }

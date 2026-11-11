@@ -88,13 +88,6 @@ void AFLCharacterMonster::Die()
 			BB->ClearValue(TEXT("Target"));
 			BB->SetValueAsBool(TEXT("IsDead"), true);
 		}
-
-		if (UBrainComponent* BrainComponent =
-			AIController->GetBrainComponent())
-		{
-			// BTTask에서 종료하도록 
-			//BrainComponent->StopLogic(TEXT("Monster Dead"));
-		}
 	}
 
 	SetLifeSpan(DestroyDelayAfterDeath);

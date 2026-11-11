@@ -21,7 +21,7 @@
 AFLCharacterBase::AFLCharacterBase()
 {
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
 
 	GetCapsuleComponent()->InitCapsuleSize(40.f, 96.f);
 
@@ -62,14 +62,6 @@ void AFLCharacterBase::BeginPlay()
 
 	// 이펙트 부여
 	ApplyStartupEffects();
-
-	//PlaySpawnAnimation();
-}
-
-// Called every frame
-void AFLCharacterBase::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
 }
 
 // Called to bind functionality to input
@@ -108,14 +100,6 @@ void AFLCharacterBase::GiveDefaultAbilities()
 		}
 
 		AbilitySystemComponent->GiveAbility(AbilitySpec);
-
-		UE_LOG(
-			LogTemp,
-			Warning,
-			TEXT("Give Ability: %s / Tag: %s"),
-			*AbilityItem.AbilityClass->GetName(),
-			*AbilityItem.ActivationTag.ToString()
-		);
 	}
 }
 
@@ -211,8 +195,6 @@ void AFLCharacterBase::PlaySpawnAnimation()
 		return;
 	}
 
-	UE_LOG(LogTemp, Warning, TEXT("%s Anime2"), *GetName());
-
 	bPlayingSpawnAnimation = true;
 
 	if (UCharacterMovementComponent* MovementComp =
@@ -239,12 +221,11 @@ void AFLCharacterBase::PlaySpawnAnimation()
 		&AFLCharacterBase::OnSpawnMontageEnded
 	);
 
-	//AnimInstance->Montage_Play(SpawnMontage);
-
 	GetMesh()->SetVisibility(false, true);
 
 	AnimInstance->Montage_Play(SpawnMontage);
 
+	// 처음 Idle 애니메이션 나오는거 제거
 	GetWorldTimerManager().SetTimerForNextTick(
 		FTimerDelegate::CreateWeakLambda(this, [this]()
 			{
@@ -266,7 +247,6 @@ void AFLCharacterBase::OnSpawnMontageEnded(
 	bool bInterrupted)
 {
 	FinishSpawnAnimation();
-	UE_LOG(LogTemp, Warning, TEXT("%s Anime3"), *GetName());
 }
 
 void AFLCharacterBase::FinishSpawnAnimation()
@@ -286,9 +266,6 @@ void AFLCharacterBase::FinishSpawnAnimation()
 			AIController->GetBrainComponent())
 		{
 			BrainComponent->ResumeLogic(TEXT("Spawn animation finished"));
-			UE_LOG(LogTemp, Warning, TEXT("%s Anime4"), *GetName());
 		}
 	}
-
-	UE_LOG(LogTemp, Warning, TEXT("%s Anime5"), *GetName());
 }

@@ -8,6 +8,7 @@
 #include "AbilitySystemComponent.h"
 #include "GameplayTagContainer.h"
 #include "KismetAnimationLibrary.h"
+#include "Characters/FLCharacterPlayer.h"
 
 void UFLPlayerAnimInstance::NativeInitializeAnimation()
 {
@@ -59,4 +60,13 @@ void UFLPlayerAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		FGameplayTag::RequestGameplayTag(TEXT("State.Dead"), false);
 
 	bIsDead = DeadTag.IsValid() && ASC->HasMatchingGameplayTag(DeadTag);
+
+	// юс╫ц
+
+	AFLCharacterPlayer* FLPlayer = Cast<AFLCharacterPlayer>(OwnerCharacter);
+	if (FLPlayer)
+	{
+		AttackTargetLocation = FLPlayer->AttackTargetLocation;
+	}
+	
 }
