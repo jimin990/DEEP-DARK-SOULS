@@ -6,18 +6,18 @@
 #include "Components/TextBlock.h"
 #include "Input/Reply.h"
 #include "InputCoreTypes.h"
-#include "Weapons/FLInventoryComponent.h"
-#include "Weapons/FLWeaponDataAsset.h"
+#include "Items/FLInventoryComponent.h"
+#include "Items/ItemDataBase.h"
 
 void UFLWeaponSlotWidget::InitSlot(
 	UFLInventoryComponent* InInventoryComponent,
-	UFLWeaponDataAsset* InWeaponData,
+	FInventorySlot* InItemData,
 	int32 InSlotIndex,
 	bool bInEquippedSlot
 )
 {
 	InventoryComponent = InInventoryComponent;
-	WeaponData = InWeaponData;
+	ItemData = InItemData;
 	SlotIndex = InSlotIndex;
 	bEquippedSlot = bInEquippedSlot;
 
@@ -40,7 +40,7 @@ FReply UFLWeaponSlotWidget::NativeOnMouseButtonDown(
 
 void UFLWeaponSlotWidget::RefreshSlot()
 {
-	if (!WeaponData)
+	if (!ItemData)
 	{
 		if (WeaponIcon)
 		{
@@ -57,18 +57,18 @@ void UFLWeaponSlotWidget::RefreshSlot()
 
 	if (WeaponIcon)
 	{
-		WeaponIcon->SetBrushFromTexture(WeaponData->WeaponIcon);
+		//WeaponIcon->SetBrushFromTexture(ItemData->ItemIcon);
 	}
 
 	if (WeaponNameText)
 	{
-		WeaponNameText->SetText(WeaponData->WeaponName);
+		//WeaponNameText->SetText(ItemData->ItemName);
 	}
 }
 
 void UFLWeaponSlotWidget::EquipFromSlot()
 {
-	if (!InventoryComponent || !WeaponData)
+	if (!InventoryComponent || !ItemData)
 	{
 		return;
 	}
@@ -78,5 +78,5 @@ void UFLWeaponSlotWidget::EquipFromSlot()
 		return;
 	}
 
-	InventoryComponent->EquipWeaponByIndex(SlotIndex);
+	//InventoryComponent->EquipWeaponByIndex(SlotIndex);
 }

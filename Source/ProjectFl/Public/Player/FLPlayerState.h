@@ -7,6 +7,7 @@
 #include "FLPlayerState.generated.h"
 
 class UFLInventoryComponent;
+class UFLWeaponDataAsset;
 
 UCLASS()
 class PROJECTFL_API AFLPlayerState : public APlayerState
@@ -19,6 +20,6 @@ public:
 	UFLInventoryComponent* GetInventoryComponent() const;
 
 private:
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Inventory", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UFLInventoryComponent> InventoryComponent;
 };

@@ -4,12 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "Items/FLInventoryComponent.h"
 #include "FLWeaponSlotWidget.generated.h"
 
 class UImage;
 class UTextBlock;
-class UFLInventoryComponent;
-class UFLWeaponDataAsset;
+class UItemDataBase;
 
 UCLASS()
 class PROJECTFL_API UFLWeaponSlotWidget : public UUserWidget
@@ -19,7 +19,7 @@ class PROJECTFL_API UFLWeaponSlotWidget : public UUserWidget
 public:
 	void InitSlot(
 		UFLInventoryComponent* InInventoryComponent,
-		UFLWeaponDataAsset* InWeaponData,
+		FInventorySlot* InItemData,
 		int32 InSlotIndex,
 		bool bInEquippedSlot
 	);
@@ -40,8 +40,10 @@ private:
 	UPROPERTY()
 	TObjectPtr<UFLInventoryComponent> InventoryComponent;
 
-	UPROPERTY()
-	TObjectPtr<UFLWeaponDataAsset> WeaponData;
+	FInventorySlot* ItemData;
+
+	//UPROPERTY()
+	//TObjectPtr<UItemDataBase> ItemData;
 
 	int32 SlotIndex = INDEX_NONE;
 	bool bEquippedSlot = false;

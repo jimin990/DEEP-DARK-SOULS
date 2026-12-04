@@ -10,31 +10,31 @@
 #include "GAS/FLAttributeSet.h"
 #include "UI/FLInventoryWidget.h"
 #include "Player/FLPlayerState.h"
-#include "Weapons/FLInventoryComponent.h"
+#include "Items/FLInventoryComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundBase.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
+#include "UI/FLInventoryWidget_TileView.h"
+
+#include "UI/InteractMessageWidget.h"
 
 void AFLPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (HUDWidgetClass)
-	{
-		HUDWidget = CreateWidget<UFLPlayerHUDWidget>(this, HUDWidgetClass);
+    HUDWidget = CreateUI(HUDWidgetClass);
 
-		if (HUDWidget)
-		{
-			HUDWidget->AddToViewport();
+    if (HUDWidget)
+    {
+        HUDWidget->AddToViewport();
 
-			AFLCharacterBase* FLCharacter = Cast<AFLCharacterBase>(GetPawn());
-			if (FLCharacter)
-			{
-				HUDWidget->InitAbilitySystem(FLCharacter->GetAbilitySystemComponent());
-			}
-		}
-	}
+        AFLCharacterBase* FLCharacter = Cast<AFLCharacterBase>(GetPawn());
+        if (FLCharacter)
+        {
+            HUDWidget->InitAbilitySystem(FLCharacter->GetAbilitySystemComponent());
+        }
+    }
 
     AFLPlayerState* FLPlayerState = GetPlayerState<AFLPlayerState>();
 
@@ -44,6 +44,47 @@ void AFLPlayerController::BeginPlay()
         {
             HUDWidget->InitInventory(InventoryComponent);
         }
+    }
+
+    UFLInventoryComponent* InventoryComponent =
+        FLPlayerState->GetInventoryComponent();
+
+    /*InventoryWidget = CreateUI(InventoryWidgetClass);
+
+    if (InventoryWidget)
+    {
+        if (!InventoryComponent)
+        {
+            return;
+        }
+
+        InventoryWidget->InitInventory(InventoryComponent);
+        InventoryWidget->AddToViewport();
+        InventoryWidget->SetVisibility(ESlateVisibility::Collapsed);
+    }*/
+
+    InventoryWidget_TileView = CreateUI(InventoryWidgetClass_TileView);
+
+    if (InventoryWidget_TileView)
+    {
+        InventoryWidget_TileView->InitWidget(InventoryComponent);
+
+        InventoryWidget_TileView->AddToViewport();
+
+        InventoryWidget_TileView->SetVisibility(ESlateVisibility::Collapsed);
+    }
+
+    /*
+    * Interact Message Widget
+    */
+
+    InteractMessageWidget = CreateUI(InteractMessageWidgetClass);
+
+    if (InteractMessageWidget)
+    {
+        InteractMessageWidget->AddToViewport();
+
+        InteractMessageWidget->SetVisibility(ESlateVisibility::Collapsed);
     }
 }
 
@@ -67,6 +108,24 @@ void AFLPlayerController::OnPossess(APawn* InPawn)
             HUDWidget->InitInventory(InventoryComponent);
         }
     }
+}
+
+template<typename T>
+T* AFLPlayerController::CreateUI(const TSubclassOf<T>& inWidgetClass)
+{
+    if (!inWidgetClass)
+    {
+        UE_LOG(
+            LogTemp,
+            Warning,
+            TEXT("%s class is null!"),
+            *T::StaticClass()->GetName()
+        );
+
+        return nullptr;
+    }
+
+    return CreateWidget<T>(this, inWidgetClass);
 }
 
 void AFLPlayerController::ShowBossHealthBar(AActor* BossActor)
@@ -223,45 +282,8 @@ void AFLPlayerController::UpdateBossHealthBar()
 
 void AFLPlayerController::ToggleInventory()
 {
-    if (!InventoryWidget)
-    {
-        if (!InventoryWidgetClass)
-        {
-            UE_LOG(LogTemp, Warning, TEXT("InventoryWidgetClass is null"));
-            return;
-        }
-
-        InventoryWidget = CreateWidget<UFLInventoryWidget>(
-            this,
-            InventoryWidgetClass
-        );
-
-        if (!InventoryWidget)
-        {
-            return;
-        }
-
-        AFLPlayerState* FLPlayerState = GetPlayerState<AFLPlayerState>();
-
-        if (!FLPlayerState)
-        {
-            return;
-        }
-
-        UFLInventoryComponent* InventoryComponent =
-            FLPlayerState->GetInventoryComponent();
-
-        if (!InventoryComponent)
-        {
-            return;
-        }
-
-        InventoryWidget->InitInventory(InventoryComponent);
-        InventoryWidget->AddToViewport();
-        InventoryWidget->SetVisibility(ESlateVisibility::Collapsed);
-    }
-
-    const bool bIsVisible =
+   
+    /*const bool bIsVisible =
         InventoryWidget->GetVisibility() == ESlateVisibility::Visible;
 
     if (bIsVisible)
@@ -277,6 +299,28 @@ void AFLPlayerController::ToggleInventory()
 
         FInputModeGameAndUI InputMode;
         InputMode.SetWidgetToFocus(InventoryWidget->TakeWidget());
+        InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+
+        SetInputMode(InputMode);
+        bShowMouseCursor = true;
+    }*/
+
+    const bool bIsVisible =
+        InventoryWidget_TileView->GetVisibility() == ESlateVisibility::Visible;
+
+    if (bIsVisible)
+    {
+        InventoryWidget_TileView->SetVisibility(ESlateVisibility::Collapsed);
+
+        SetInputMode(FInputModeGameOnly());
+        bShowMouseCursor = false;
+    }
+    else
+    {
+        InventoryWidget_TileView->SetVisibility(ESlateVisibility::Visible);
+
+        FInputModeGameAndUI InputMode;
+        InputMode.SetWidgetToFocus(InventoryWidget_TileView->TakeWidget());
         InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 
         SetInputMode(InputMode);
@@ -361,4 +405,16 @@ void AFLPlayerController::DelayShowGameEndWidget()
     SetInputMode(InputMode);
 
     bShowMouseCursor = true;
+}
+
+void AFLPlayerController::ShowInteractMessage(const FText& InteractMessage) const
+{
+    InteractMessageWidget->SetInteractMessageText(InteractMessage);
+
+    InteractMessageWidget->SetVisibility(ESlateVisibility::Visible);
+}
+
+void AFLPlayerController::HideInteractMessage() const
+{
+    InteractMessageWidget->SetVisibility(ESlateVisibility::Collapsed);
 }

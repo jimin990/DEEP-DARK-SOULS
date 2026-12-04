@@ -9,7 +9,7 @@
 #include "GAS/FLAttributeSet.h"
 #include "GameplayEffect.h"
 #include "Abilities/GameplayAbility.h"
-#include "Weapons/FLWeaponDataAsset.h"
+#include "Items/FLWeaponDataAsset.h"
 #include "Combat/FLCombatComponent.h"
 #include "Combat/FLAbilitySetPrimaryDataAsset.h"
 #include "Animation/AnimInstance.h"
@@ -25,11 +25,15 @@ AFLCharacterBase::AFLCharacterBase()
 
 	GetCapsuleComponent()->InitCapsuleSize(40.f, 96.f);
 
-	GetCharacterMovement()->MaxWalkSpeed = 500.f;
+	GetCharacterMovement()->MaxWalkSpeed = 550.f;
 	GetCharacterMovement()->bOrientRotationToMovement = true;;
 
 	GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -90.f));
 	GetMesh()->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
+
+	RootComponent = GetCapsuleComponent();
+
+	GetMesh()->SetupAttachment(RootComponent);
 
 	// Combat
 	CombatComponent = CreateDefaultSubobject<UFLCombatComponent>(TEXT("CombatComponent"));

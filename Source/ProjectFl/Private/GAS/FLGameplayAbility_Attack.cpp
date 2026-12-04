@@ -9,7 +9,7 @@
 #include "GAS/FLAttributeSet.h"
 #include "GameplayEffect.h"
 #include "Perception/AISense_Damage.h"
-#include "Weapons/FLWeaponDataAsset.h"
+#include "Items/FLWeaponDataAsset.h"
 #include "Animation/AnimMontage.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimCompositeBase.h"

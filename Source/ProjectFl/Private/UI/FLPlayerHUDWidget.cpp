@@ -8,9 +8,8 @@
 #include "GameplayEffect.h"
 #include "GameplayEffectTypes.h"
 #include "Components/Image.h"
-#include "Components/TextBlock.h"
-#include "Weapons/FLInventoryComponent.h"
-#include "Weapons/FLWeaponDataAsset.h"
+#include "Items/FLInventoryComponent.h"
+#include "Items/FLWeaponDataAsset.h"
 
 void UFLPlayerHUDWidget::InitAbilitySystem(UAbilitySystemComponent* InASC)
 {
@@ -224,7 +223,7 @@ void UFLPlayerHUDWidget::NativeDestruct()
 
 void UFLPlayerHUDWidget::UpdateEquippedWeapon()
 {
-	if (!EquippedWeaponIcon || !EquippedWeaponNameText)
+	/*if (!EquippedWeaponIcon || !EquippedWeaponNameText)
 	{
 		return;
 	}
@@ -240,6 +239,6 @@ void UFLPlayerHUDWidget::UpdateEquippedWeapon()
 	}
 
 	EquippedWeaponIcon->SetVisibility(ESlateVisibility::Visible);
-	EquippedWeaponIcon->SetBrushFromTexture(EquippedWeapon->WeaponIcon);
-	EquippedWeaponNameText->SetText(EquippedWeapon->WeaponName);
+	EquippedWeaponIcon->SetBrushFromTexture(EquippedWeapon->ItemIcon);
+	EquippedWeaponNameText->SetText(EquippedWeapon->ItemName);*/
 }

@@ -14,6 +14,9 @@ class UInputMappingContext;
 class UInputAction;
 class UAnimMontage;
 class UFLInputConfigDataAsset;
+class UMotionWarpingComponent;
+
+class USphereComponent;
 
 UCLASS()
 class PROJECTFL_API AFLCharacterPlayer : public AFLCharacterBase
@@ -74,12 +77,55 @@ protected:
 	float RespawnDelay = 3.f;
 
 public:
-	UPROPERTY(VisibleAnywhere, Category = "Gird")
-	TObjectPtr<class UGridComponent> GridComponent;
-
-	// 타겟 임시
 	void UpdateAttackTarget();
 
-	UPROPERTY(BlueprintReadOnly, Category = "Data")
 	FVector AttackTargetLocation;
+
+private:
+	/*
+	* Interactable을 상속받은 액터를 감지
+	*/
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<USphereComponent> OverlapComponent;
+
+	/*
+	* 가장 마지막으로 Overlap된 Actor하나만 상호작용을 하도록 한다.
+	* 만약 overlap이 끝나면 nullptr로 변경한다.
+	*/
+	UPROPERTY()
+	TWeakObjectPtr<AActor> CurrentOverlapActor;
+
+	UFUNCTION()
+	void OnOverlapBegin(
+		UPrimitiveComponent* OverlappedComponent,
+		AActor* OtherActor,
+		UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex,
+		bool bFromSweep,
+		const FHitResult& SweepResult
+	);
+
+	UFUNCTION()
+	void OnOverlapEnd(
+		UPrimitiveComponent* OverlappedComponent,
+		AActor* OtherActor,
+		UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex
+	);
+
+	/*
+	* Controller에 Interactable 객체에서 받은 Interact 메시지를 표시 요청
+	* 나중에는 메시지들을 저장하는 파일로 분리, 임시로 각 객체가 가지고 있도록 함
+	*/
+	void RequestViewInteractMessage(FText InteractMessege);
+
+	void RequestHideInteractMessage();
+
+	/*
+	* 현재 상호작용하고 있는 Actor가 있을 경우 E를 눌려서 상호작용을 한다.
+	*/
+	UPROPERTY(EditAnywhere, Category = "Interact")
+	TObjectPtr<UInputAction> InteracterAction;
+
+	void Interact();
 };

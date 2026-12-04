@@ -24,7 +24,8 @@ public class ProjectFl : ModuleRules
 			"GameplayTags",
 			"GameplayTasks",
             "Niagara",
-            "AnimGraphRuntime"
+            "AnimGraphRuntime",
+            "MotionWarping"
         });
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });

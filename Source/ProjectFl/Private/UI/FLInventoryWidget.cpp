@@ -4,14 +4,14 @@
 #include "UI/FLInventoryWidget.h"
 #include "UI/FLWeaponSlotWidget.h"
 #include "Components/UniformGridPanel.h"
-#include "Weapons/FLInventoryComponent.h"
-#include "Weapons/FLWeaponDataAsset.h"
+#include "Items/FLInventoryComponent.h"
+#include "Items/FLWeaponDataAsset.h"
 
 void UFLInventoryWidget::InitInventory(UFLInventoryComponent* InInventoryComponent)
 {
 	InventoryComponent = InInventoryComponent;
 
-	if (InventoryComponent)
+	if (InventoryComponent.IsValid())
 	{
 		InventoryComponent->OnInventoryChanged.AddUObject(
 			this,
@@ -24,7 +24,7 @@ void UFLInventoryWidget::InitInventory(UFLInventoryComponent* InInventoryCompone
 
 void UFLInventoryWidget::NativeDestruct()
 {
-	if (InventoryComponent)
+	if (InventoryComponent.IsValid())
 	{
 		InventoryComponent->OnInventoryChanged.RemoveAll(this);
 	}
@@ -34,7 +34,7 @@ void UFLInventoryWidget::NativeDestruct()
 
 void UFLInventoryWidget::RefreshInventory()
 {
-	if (!InventoryComponent || !InventoryGrid || !WeaponSlotWidgetClass)
+	if (!InventoryComponent.IsValid() || !InventoryGrid || !WeaponSlotWidgetClass)
 	{
 		return;
 	}
@@ -43,18 +43,18 @@ void UFLInventoryWidget::RefreshInventory()
 
 	if (EquippedWeaponSlot)
 	{
-		EquippedWeaponSlot->InitSlot(
-			InventoryComponent,
+		/*EquippedWeaponSlot->InitSlot(
+			InventoryComponent.Get(),
 			InventoryComponent->GetEquippedWeapon(),
 			INDEX_NONE,
 			true
-		);
+		);*/
 	}
 
 	constexpr int32 ColumnCount = 4;
-	const int32 SlotCount = InventoryComponent->GetWeaponCount();
+	const int32 ItemCount = InventoryComponent->GetInventoryCount();
 
-	for (int32 Index = 0; Index < SlotCount; ++Index)
+	for (int32 Index = 0; Index < ItemCount; ++Index)
 	{
 		UFLWeaponSlotWidget* SlotWidget =
 			CreateWidget<UFLWeaponSlotWidget>(this, WeaponSlotWidgetClass);
@@ -65,8 +65,8 @@ void UFLInventoryWidget::RefreshInventory()
 		}
 
 		SlotWidget->InitSlot(
-			InventoryComponent,
-			InventoryComponent->GetWeaponAt(Index),
+			InventoryComponent.Get(),
+			InventoryComponent->GetInventoryAt(Index),
 			Index,
 			false
 		);

@@ -16,11 +16,13 @@
 #include "Abilities/GameplayAbilityTypes.h"
 #include "Input/FLInputConfigDataAsset.h"
 #include "Player/FLPlayerState.h"
-#include "Weapons/FLInventoryComponent.h"
+#include "Items/FLInventoryComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Core/FLGameMode.h"
-#include "Components/GridComponent.h"
 #include "DrawDebugHelpers.h"
+
+#include "Components/SphereComponent.h"
+#include "Interface/Interactable.h"
 
 AFLCharacterPlayer::AFLCharacterPlayer()
 {
@@ -40,9 +42,29 @@ AFLCharacterPlayer::AFLCharacterPlayer()
 	bUseControllerRotationYaw = false;
 	bUseControllerRotationRoll = false;
 
-	//Grid Component
-	//GridComponent = CreateDefaultSubobject<UGridComponent>(TEXT("Grid"));
+	/*
+	* Overlap 감지 Component
+	*/
+	OverlapComponent = CreateDefaultSubobject<USphereComponent>(TEXT("Overlap"));
 
+	OverlapComponent->SetupAttachment(GetRootComponent());
+	OverlapComponent->SetRelativeLocation(FVector::ZeroVector);
+	OverlapComponent->InitSphereRadius(150.f);
+	OverlapComponent->SetGenerateOverlapEvents(true);
+	OverlapComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	OverlapComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
+	OverlapComponent->SetCollisionResponseToChannel(
+		ECC_WorldDynamic, ECR_Overlap);
+
+	OverlapComponent->OnComponentBeginOverlap.AddDynamic(
+		this,
+		&AFLCharacterPlayer::OnOverlapBegin
+	);
+
+	OverlapComponent->OnComponentEndOverlap.AddDynamic(
+		this,
+		&AFLCharacterPlayer::OnOverlapEnd
+	);
 }
 
 void AFLCharacterPlayer::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -65,6 +87,7 @@ void AFLCharacterPlayer::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 	EIC->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AFLCharacterPlayer::Move);
 	EIC->BindAction(LookAction, ETriggerEvent::Triggered, this, &AFLCharacterPlayer::Look);
 	EIC->BindAction(InventoryAction, ETriggerEvent::Started, this, &AFLCharacterPlayer::ToggleInventory);
+	EIC->BindAction(InteracterAction, ETriggerEvent::Started, this, &AFLCharacterPlayer::Interact);
 
 	// InputConfig를 읽고 태그를 인자로 사용하는 함수로 바인딩
 	if (InputConfig)
@@ -113,15 +136,20 @@ void AFLCharacterPlayer::BeginPlay()
 
 	AFLPlayerState* FLPlayerState = GetPlayerState<AFLPlayerState>();
 
-	if (FLPlayerState)
+	/*if (FLPlayerState)
 	{
 		if (UFLInventoryComponent* InventoryComponent = FLPlayerState->GetInventoryComponent())
 		{
 			InventoryComponent->ApplyEquippedWeaponToCharacter(this);
 		}
-	}
+	}*/
 
 	PlaySpawnAnimation();
+
+	/*
+	* 상호작용
+	*/
+	
 }
 
 void AFLCharacterPlayer::Look(const FInputActionValue& Value)
@@ -212,7 +240,7 @@ void AFLCharacterPlayer::PossessedBy(AController* NewController)
 		return;
 	}
 
-	InventoryComponent->ApplyEquippedWeaponToCharacter(this);
+	//InventoryComponent->ApplyEquippedWeaponToCharacter(this);
 }
 
 void AFLCharacterPlayer::ToggleInventory()
@@ -366,3 +394,65 @@ void AFLCharacterPlayer::UpdateAttackTarget()
 		2.0f
 	);
 }
+
+void AFLCharacterPlayer::OnOverlapBegin(
+	UPrimitiveComponent* OverlappedComponent,
+	AActor* OtherActor,
+	UPrimitiveComponent* OtherComp,
+	int32 OtherBodyIndex,
+	bool bFromSweep,
+	const FHitResult& SweepResult
+)
+{
+	UE_LOG(LogTemp, Log, TEXT("Overlap! %s"), *OtherActor->GetName());
+
+	/*
+	* 상호작용이 가능한 객체인 경우 = IInteractable을 상속한 경우
+	*/
+	if (IInteractable* InteractableActor = Cast<IInteractable>(OtherActor))
+	{
+		CurrentOverlapActor = OtherActor;
+
+		FText InteractMessage = InteractableActor->GetInteractMessage();
+
+		RequestViewInteractMessage(InteractMessage);
+	}
+}
+
+void AFLCharacterPlayer::OnOverlapEnd(
+	UPrimitiveComponent* OverlappedComponent, 
+	AActor* OtherActor, 
+	UPrimitiveComponent* OtherComp, 
+	int32 OtherBodyIndex)
+{
+	CurrentOverlapActor = nullptr;
+
+	RequestHideInteractMessage();
+}
+
+void AFLCharacterPlayer::RequestViewInteractMessage(FText InteractMessege)
+{
+	if (AFLPlayerController* PC = Cast<AFLPlayerController>(GetController()))
+	{
+		PC->ShowInteractMessage(InteractMessege);
+	}
+}
+
+void AFLCharacterPlayer::RequestHideInteractMessage()
+{
+	if (AFLPlayerController* PC = Cast<AFLPlayerController>(GetController()))
+	{
+		PC->HideInteractMessage();
+	}
+}
+
+void AFLCharacterPlayer::Interact()
+{
+	if (CurrentOverlapActor.IsValid())
+	{
+		if (IInteractable* InteractableActor = Cast<IInteractable>(CurrentOverlapActor))
+		{
+			InteractableActor->Interact(this);
+		}
+	}
+} 

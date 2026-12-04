@@ -2,7 +2,7 @@
 
 
 #include "Player/FLPlayerState.h"
-#include "Weapons/FLInventoryComponent.h"
+#include "Items/FLInventoryComponent.h"
 
 AFLPlayerState::AFLPlayerState()
 {

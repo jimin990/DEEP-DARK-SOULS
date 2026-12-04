@@ -18,6 +18,7 @@ class PROJECTFL_API UFLInventoryWidget : public UUserWidget
 public:
 	void InitInventory(UFLInventoryComponent* InInventoryComponent);
 
+	void RefreshInventory();
 protected:
 	virtual void NativeDestruct() override;
 
@@ -32,7 +33,5 @@ private:
 	TSubclassOf<UFLWeaponSlotWidget> WeaponSlotWidgetClass;
 
 	UPROPERTY()
-	TObjectPtr<UFLInventoryComponent> InventoryComponent;
-
-	void RefreshInventory();
+	TWeakObjectPtr<UFLInventoryComponent> InventoryComponent;
 };

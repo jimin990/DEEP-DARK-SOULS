@@ -39,10 +39,28 @@ void UFLPlayerAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		AimYaw = DeltaRot.Yaw;
 		AimPitch = DeltaRot.Pitch;
 
-		Lean = UKismetAnimationLibrary::CalculateDirection(
-			Velocity,
-			OwnerCharacter->GetActorRotation()
-		);
+		const float CurrentYaw =
+			OwnerCharacter->GetActorRotation().Yaw;
+
+		const float DeltaYaw =
+			FMath::FindDeltaAngleDegrees(PreviousYaw, CurrentYaw);
+
+		if (DeltaSeconds > KINDA_SMALL_NUMBER)
+		{
+			const float YawRate = DeltaYaw / DeltaSeconds;
+
+			const float TargetLean =
+				FMath::Clamp(YawRate / 360.f, -1.f, 1.f);
+
+			Lean = FMath::FInterpTo(
+				Lean,
+				TargetLean,
+				DeltaSeconds,
+				6.f
+			);
+		}
+
+		PreviousYaw = CurrentYaw;
 
 		SlopeForwardAngle = GroundSpeed;
 	}
@@ -68,5 +86,9 @@ void UFLPlayerAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	{
 		AttackTargetLocation = FLPlayer->AttackTargetLocation;
 	}
-	
+}
+
+void UFLPlayerAnimInstance::SetAnimSet(FItemAnimSet* AnimSet)
+{
+	CurAnimSet = AnimSet;
 }

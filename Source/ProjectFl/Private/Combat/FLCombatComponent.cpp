@@ -3,7 +3,7 @@
 
 #include "Combat/FLCombatComponent.h"
 #include "Characters/FLCharacterBase.h"
-#include "Weapons/FLWeaponDataAsset.h"
+#include "Items/FLWeaponDataAsset.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 
@@ -93,6 +93,11 @@ void UFLCombatComponent::EquipWeapon(UFLWeaponDataAsset* InWeaponData)
         OwnerCharacter->WeaponMeshComponent->SetRelativeTransform(InWeaponData->AttachOffset);
         OwnerCharacter->WeaponMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     }
+
+    /*
+    * Animation apply
+    */
+
 }
 
 void UFLCombatComponent::UnequipWeapon()

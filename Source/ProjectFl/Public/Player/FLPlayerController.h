@@ -16,6 +16,10 @@ class UInputAction;
 class USoundBase;
 class UAudioComponent;
 
+class UFLInventoryWidget_TileView;
+
+class UInteractMessageWidget;
+
 UCLASS()
 class PROJECTFL_API AFLPlayerController : public APlayerController
 {
@@ -26,21 +30,35 @@ protected:
 
 	virtual void OnPossess(APawn* InPawn) override;
 
-public:
+    // Widget
+private:
+    // HUD Widget
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UFLPlayerHUDWidget> HUDWidgetClass;
 
 	UPROPERTY()
 	TObjectPtr<UFLPlayerHUDWidget> HUDWidget;
 
-    // 보스 UI
-protected:
+    // Boss HP Bar Widget
     UPROPERTY(EditDefaultsOnly, Category = "UI")
     TSubclassOf<UFLBossHealthBarWidget> BossHealthBarWidgetClass;
 
     UPROPERTY()
     TObjectPtr<UFLBossHealthBarWidget> BossHealthBarWidget;
 
+    // Inventory Widget
+    UPROPERTY(EditDefaultsOnly, Category = "UI")
+    TSubclassOf<UFLInventoryWidget> InventoryWidgetClass;
+
+    UPROPERTY()
+    TObjectPtr<UFLInventoryWidget> InventoryWidget;
+
+public:
+    // UI 생성 템플릿 함수
+    template<typename T>
+    T* CreateUI(const TSubclassOf<T>& inWidgetClass);
+
+protected:
     UPROPERTY()
     TObjectPtr<UAbilitySystemComponent> CurrentBossASC;
 
@@ -64,10 +82,10 @@ public:
 
 protected:
     UPROPERTY(EditDefaultsOnly, Category = "UI")
-    TSubclassOf<UFLInventoryWidget> InventoryWidgetClass;
+    TSubclassOf<UFLInventoryWidget_TileView> InventoryWidgetClass_TileView;
 
     UPROPERTY()
-    TObjectPtr<UFLInventoryWidget> InventoryWidget;
+    TObjectPtr<UFLInventoryWidget_TileView> InventoryWidget_TileView;
 
 public:
     void PlayBossBGM(USoundBase* InBossBGM, float FadeInTime = 1.f, float Volume = 1.f);
@@ -88,4 +106,20 @@ protected:
     TObjectPtr<UUserWidget> GameEndWidget;
 
     void DelayShowGameEndWidget();
+
+    /*
+    * Interact UI 부분
+    */
+private:
+    UPROPERTY(EditAnywhere, Category = "Interact")
+    TSubclassOf<UInteractMessageWidget> InteractMessageWidgetClass;
+
+    UPROPERTY()
+    TObjectPtr<UInteractMessageWidget> InteractMessageWidget;
+
+public:
+    void ShowInteractMessage(const FText& InteractMessage) const;
+
+    void HideInteractMessage() const;
+
 };
