@@ -9,6 +9,7 @@
 #include "Combat/FLCombatComponent.h"
 #include "Components/TileView.h"
 #include "Characters/FLCharacterPlayer.h"
+#include "Player/FLPlayerState.h"
 
 void UFLInventoryWidget_TileView::NativeOnInitialized()
 {
@@ -138,32 +139,39 @@ void UFLInventoryWidget_TileView::DropRequested(UObject* ListItemObject)
 void UFLInventoryWidget_TileView::EquipRequested(UObject* ListItemObject)
 {
     // TileView Entry에서 사용하는 슬롯 정보
-    UFLInventoryListItem* EquipItem = Cast<UFLInventoryListItem>(ListItemObject);
+    UFLInventoryListItem* EquipedInventoryItem = Cast<UFLInventoryListItem>(ListItemObject);
 
-    // 무기를 장착 요청
-    if (AFLCharacterPlayer* Player = GetOwningPlayerPawn<AFLCharacterPlayer>())
+    // Entry의 Inventory Index
+    int32 InventoryIndex = EquipedInventoryItem->InventoryIndex;
+
+    // 실제 인벤토리 슬롯 정보
+    FInventorySlot* InventorySlot = InventoryComponent->GetInventoryAt(InventoryIndex);
+
+    /*
+    * Character의 착용 중인 Weapon을 교체
+    */
+    AFLPlayerState* PS = GetOwningPlayerState<AFLPlayerState>();
+
+    if (!PS) return;
+
+    // 실제 아이템 데이터
+    UFLWeaponDataAsset* EquippedItem = Cast<UFLWeaponDataAsset>(InventorySlot->Item);
+
+    /*
+    * 착용 요청 후 이전 착용 아이템을 반환 값으로 받는다.
+    */
+    UFLWeaponDataAsset* PreEquippedItem = PS->EquipItem(EquippedItem);
+
+    /*
+    * 이전 착용 아이템이 있다면 교체,
+    * 없다면 인벤토리 칸을 비운다.
+    */
+    if (PreEquippedItem)
     {
-        UFLCombatComponent* CombatComponent = Player->CombatComponent;
-
-        if (!InventoryComponent.IsValid()) return;
-
-        int32 InventoryIndex = EquipItem->InventoryIndex;
-
-        // 실제 인벤토리 슬롯 정보
-        FInventorySlot* InventorySlot = InventoryComponent->GetInventoryAt(InventoryIndex);
-
-        UFLWeaponDataAsset* EquipWeapon = Cast<UFLWeaponDataAsset>(InventorySlot->Item);
-
-        // 현재 장착 중인 무기가 있다면, 자리 교체
-        if (CombatComponent->CurrentWeaponData)
-        {
-            InventoryComponent->ChangeToInventoryAt(CombatComponent->CurrentWeaponData, InventoryIndex);
-        }
-        else // 만약 현재 착용 중인 무기가 없다면 제거하도록 한다.
-        {
-            InventoryComponent->DropItem(InventoryIndex);
-        }
-
-        CombatComponent->EquipWeapon(EquipWeapon);
+        InventoryComponent->ChangeToInventoryAt(PreEquippedItem, InventoryIndex);
+    }
+    else
+    {
+        InventoryComponent->DropItem(InventoryIndex);
     }
 }

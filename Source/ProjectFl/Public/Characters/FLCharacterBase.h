@@ -4,22 +4,20 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
-#include "AbilitySystemInterface.h"
-#include "InputActionValue.h"
 #include "FLCharacterBase.generated.h"
 
-class UAbilitySystemComponent;
-class UFLAttributeSet;
-class UGameplayEffect;
-class UGameplayAbility;
+//class UAbilitySystemComponent;
+//class UFLAttributeSet;
+//class UGameplayEffect;
+//class UGameplayAbility;
 class UStaticMesh;
 class UStaticMeshComponent;
 class UFLWeaponDataAsset;
 class UFLCombatComponent;
-class UFLAbilitySetPrimaryDataAsset;
+//class UFLAbilitySetPrimaryDataAsset;
 
 UCLASS()
-class PROJECTFL_API AFLCharacterBase : public ACharacter, public IAbilitySystemInterface
+class PROJECTFL_API AFLCharacterBase : public ACharacter
 {
 	GENERATED_BODY()
 
@@ -33,28 +31,6 @@ protected:
 
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-
-//Gameplay Ability System
-protected:
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GAS")
-	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
-
-	UPROPERTY()
-	TObjectPtr<UFLAttributeSet> AttributeSet;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "GAS|Abilities")
-	TObjectPtr<UFLAbilitySetPrimaryDataAsset> AbilitySet;
-
-	void GiveDefaultAbilities();
-
-	// 기본 Effects
-	UPROPERTY(EditDefaultsOnly, Category = "GAS|Effects")
-	TArray<TSubclassOf<UGameplayEffect>> StartupEffects;
-
-	void ApplyStartupEffects();
-
-public:
-	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 
 public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Montage")
@@ -80,7 +56,7 @@ public:
 
 public:
 	// 죽음 처리
-    virtual void Die();
+    //virtual void Die();
 
 	void PlaySpawnAnimation();
 

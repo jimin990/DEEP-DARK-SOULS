@@ -33,7 +33,7 @@ void UFLGameplayAbility_Death::ActivateAbility(const FGameplayAbilitySpecHandle 
 
     ApplyDeadEffect();
 
-    Character->Die();
+    //Character->Die();
 
     if (!DeathMontage)
     {

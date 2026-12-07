@@ -85,7 +85,7 @@ void UFLInventoryEntryWidget::RequestDropItem()
 
 void UFLInventoryEntryWidget::RequestEquipItem()
 {
-    OnEquipRequested.Execute(GetListItem<UObject>());
+    OnEquipRequested.ExecuteIfBound(GetListItem<UObject>());
 }
 
 FReply UFLInventoryEntryWidget::NativeOnMouseButtonDown(

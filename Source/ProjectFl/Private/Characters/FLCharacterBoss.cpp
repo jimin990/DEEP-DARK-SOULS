@@ -32,6 +32,7 @@ void AFLCharacterBoss::BeginPlay()
 	);
 }
 
+/*
 void AFLCharacterBoss::Die()
 {
 	Super::Die();
@@ -56,3 +57,4 @@ void AFLCharacterBoss::Die()
 		PC->ShowGameEndWidget();
 	}
 }
+*/

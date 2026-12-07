@@ -2,21 +2,13 @@
 
 
 #include "Characters/FLCharacterPlayer.h"
+#include "Player/FLPlayerState.h"
+
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
-#include "InputAction.h"
-#include "InputMappingContext.h"
-#include "EnhancedInputComponent.h"
-#include "EnhancedInputSubsystems.h"
 #include "Player/FLPlayerController.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
-#include "AbilitySystemComponent.h"
-#include "GameplayTagContainer.h"
-#include "Abilities/GameplayAbilityTypes.h"
-#include "Input/FLInputConfigDataAsset.h"
-#include "Player/FLPlayerState.h"
-#include "Items/FLInventoryComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Core/FLGameMode.h"
 #include "DrawDebugHelpers.h"
@@ -67,89 +59,25 @@ AFLCharacterPlayer::AFLCharacterPlayer()
 	);
 }
 
-void AFLCharacterPlayer::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+void AFLCharacterPlayer::PossessedBy(AController* NewController)
 {
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
+	Super::PossessedBy(NewController);
 
-	if (!IMC || !MoveAction || !LookAction || !InventoryAction)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("InputAsset is null!"));
-		return;
-	}
+	AFLPlayerState* FLPlayerState = GetPlayerState<AFLPlayerState>();
 
-	UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PlayerInputComponent);
+	if (!FLPlayerState) return;
 
-	if (!EIC)
-	{
-		return;
-	}
-	
-	EIC->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AFLCharacterPlayer::Move);
-	EIC->BindAction(LookAction, ETriggerEvent::Triggered, this, &AFLCharacterPlayer::Look);
-	EIC->BindAction(InventoryAction, ETriggerEvent::Started, this, &AFLCharacterPlayer::ToggleInventory);
-	EIC->BindAction(InteracterAction, ETriggerEvent::Started, this, &AFLCharacterPlayer::Interact);
-
-	// InputConfig를 읽고 태그를 인자로 사용하는 함수로 바인딩
-	if (InputConfig)
-	{
-		for (const FFLInputActionTag& InputActionTag : InputConfig->AbilityInputActions)
-		{
-			if (!InputActionTag.InputAction || !InputActionTag.InputTag.IsValid())
-			{
-				continue;
-			}
-
-			EIC->BindAction(
-				InputActionTag.InputAction,
-				ETriggerEvent::Started,
-				this,
-				&AFLCharacterPlayer::AbilityInputPressed,
-				InputActionTag.InputTag
-			);
-		}
-	}
+	/*
+	* Possese 이후, AvartarActor로 연결 요청
+	*/
+	FLPlayerState->InitAbilityActor(this);
 }
 
 void AFLCharacterPlayer::BeginPlay()
 {
 	Super::BeginPlay();
 
-	AFLPlayerController* PC = Cast<AFLPlayerController>(GetController());
-	if (!PC)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("PlayerController is null!"));
-		return;
-	}
-
-	ULocalPlayer* LocalPlayer = PC->GetLocalPlayer();
-	if (!LocalPlayer)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("LocalPlayer is null!"));
-		return;
-	}
-
-	if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
-		ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(LocalPlayer))
-	{
-		Subsystem->AddMappingContext(IMC, 0);
-	}
-
-	AFLPlayerState* FLPlayerState = GetPlayerState<AFLPlayerState>();
-
-	/*if (FLPlayerState)
-	{
-		if (UFLInventoryComponent* InventoryComponent = FLPlayerState->GetInventoryComponent())
-		{
-			InventoryComponent->ApplyEquippedWeaponToCharacter(this);
-		}
-	}*/
-
 	PlaySpawnAnimation();
-
-	/*
-	* 상호작용
-	*/
-	
 }
 
 void AFLCharacterPlayer::Look(const FInputActionValue& Value)
@@ -158,8 +86,6 @@ void AFLCharacterPlayer::Look(const FInputActionValue& Value)
 
 	AddControllerYawInput(Axis.X);
 	AddControllerPitchInput(Axis.Y);
-
-	//UpdateAttackTarget();
 }
 
 void AFLCharacterPlayer::Move(const FInputActionValue& Value)
@@ -182,175 +108,8 @@ void AFLCharacterPlayer::Move(const FInputActionValue& Value)
 	AddMovementInput(Right, Axis.X);
 }
 
-// 인풋 액션이랑 연결
-void AFLCharacterPlayer::AbilityInputPressed(FGameplayTag InputTag)
-{
-	if (!InputTag.IsValid())
-	{
-		return;
-	}
-
-	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
-	if (!ASC)
-	{
-		return;
-	}
-
-	for (const FGameplayAbilitySpec& Spec : ASC->GetActivatableAbilities())
-	{
-		if (!Spec.DynamicAbilityTags.HasTagExact(InputTag))
-		{
-			continue;
-		}
-
-		const bool bActivated = ASC->TryActivateAbility(Spec.Handle);
-
-		if (!bActivated && InputTag.MatchesTagExact(FGameplayTag::RequestGameplayTag(TEXT("Input.Attack"))))
-		{
-			const FGameplayTag ComboInputTag =
-				FGameplayTag::RequestGameplayTag(TEXT("Event.Attack.Input"));
-
-			FGameplayEventData EventData;
-			EventData.EventTag = ComboInputTag;
-			EventData.Instigator = this;
-			EventData.Target = this;
-
-			ASC->HandleGameplayEvent(ComboInputTag, &EventData);
-		}
-
-		return;
-	}
-}
-
-void AFLCharacterPlayer::PossessedBy(AController* NewController)
-{
-	Super::PossessedBy(NewController);
-
-	AFLPlayerState* FLPlayerState = GetPlayerState<AFLPlayerState>();
-
-	if (!FLPlayerState)
-	{
-		return;
-	}
-
-	UFLInventoryComponent* InventoryComponent = FLPlayerState->GetInventoryComponent();
-
-	if (!InventoryComponent)
-	{
-		return;
-	}
-
-	//InventoryComponent->ApplyEquippedWeaponToCharacter(this);
-}
-
-void AFLCharacterPlayer::ToggleInventory()
-{
-	AFLPlayerController* FLPlayerController =
-		Cast<AFLPlayerController>(GetController());
-
-	if (!FLPlayerController)
-	{
-		return;
-	}
-
-	FLPlayerController->ToggleInventory();
-}
-
-void AFLCharacterPlayer::Die()
-{
-	Super::Die();
-
-	if (AFLPlayerController* FLPlayerController =
-		Cast<AFLPlayerController>(GetController()))
-	{
-		FLPlayerController->HideBossHealthBar();
-		FLPlayerController->StopBossBGM(1.f);
-	}
-
-	AController* OwnerController = GetController();
-
-	if (!OwnerController)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("OwnerController is null"));
-		return;
-	}
-
-	TWeakObjectPtr<AController> WeakController = OwnerController;
-	TWeakObjectPtr<APawn> WeakDeadPawn = this;
-
-	FTimerHandle RespawnTimerHandle;
-
-	GetWorldTimerManager().SetTimer(
-		RespawnTimerHandle,
-		FTimerDelegate::CreateLambda(
-			[WeakController, WeakDeadPawn]()
-			{
-				if (!WeakController.IsValid())
-				{
-					UE_LOG(LogTemp, Warning, TEXT("WeakController is invalid"));
-					return;
-				}
-
-				AController* Controller = WeakController.Get();
-				UWorld* World = Controller->GetWorld();
-
-				if (!World)
-				{
-					UE_LOG(LogTemp, Warning, TEXT("World is null"));
-					return;
-				}
-
-				AFLGameMode* FLGameMode =
-					World->GetAuthGameMode<AFLGameMode>();
-
-				if (!FLGameMode)
-				{
-					UE_LOG(LogTemp, Warning, TEXT("FLGameMode is null"));
-					return;
-				}
-
-				APawn* DeadPawn = WeakDeadPawn.Get();
-
-				if (Controller->GetPawn() == DeadPawn)
-				{
-					Controller->UnPossess();
-				}
-
-				if (DeadPawn)
-				{
-					DeadPawn->Destroy();
-				}
-
-				UE_LOG(LogTemp, Warning, TEXT("RespawnPlayer Called"));
-
-				FLGameMode->RespawnPlayer(Controller);
-			}
-		),
-		RespawnDelay,
-		false
-	);
-}
-
 void AFLCharacterPlayer::UpdateAttackTarget()
 {
-	/*APlayerController* PC =
-		Cast<APlayerController>(GetController());
-
-	if (!PC)
-		return;
-
-	FHitResult Hit;
-
-	if (PC->GetHitResultUnderCursor(
-		ECC_Visibility,
-		false,
-		Hit))
-	{
-		AttackTargetLocation = Hit.ImpactPoint;
-	}
-
-	UE_LOG(LogTemp, Warning, TEXT("%s"), *AttackTargetLocation.ToString());*/
-
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	if (!PC) return;
 

@@ -10,12 +10,7 @@
 
 class UCameraComponent;
 class USpringArmComponent;
-class UInputMappingContext;
-class UInputAction;
 class UAnimMontage;
-class UFLInputConfigDataAsset;
-class UMotionWarpingComponent;
-
 class USphereComponent;
 
 UCLASS()
@@ -26,6 +21,12 @@ class PROJECTFL_API AFLCharacterPlayer : public AFLCharacterBase
 public:
 	AFLCharacterPlayer();
 	
+protected:
+	/*
+	* PlayerState가 소유한 ASC의 AvartarActor로 연결을 한다.
+	*/
+	virtual void PossessedBy(AController* NewController) override;
+
 private:
 	UPROPERTY(VisibleAnywhere, Category = "Component")
 	TObjectPtr<UCameraComponent> CameraComponent;
@@ -33,44 +34,14 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Component")
 	TObjectPtr<USpringArmComponent> SpringArmComponent;
 
-public:
-	// Called to bind functionality to input
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-
-	UPROPERTY(EditAnywhere, Category = "Input")
-	TObjectPtr<UInputMappingContext>  IMC;
-
-	UPROPERTY(EditAnywhere, Category = "Input")
-	TObjectPtr<UInputAction> MoveAction;
-
-	UPROPERTY(EditAnywhere, Category = "Input")
-	TObjectPtr<UInputAction> LookAction;
-
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
-protected:
+public:
 	void Look(const FInputActionValue& Value);
 
 	void Move(const FInputActionValue& Value);
-
-// GAS
-protected:
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
-	TObjectPtr<UFLInputConfigDataAsset> InputConfig;
-
-	void AbilityInputPressed(FGameplayTag InputTag);
-
-	virtual void PossessedBy(AController* NewController) override;
-
-	UPROPERTY(EditAnywhere, Category = "Input")
-	TObjectPtr<UInputAction> InventoryAction;
-
-	void ToggleInventory();
-
-public:
-	virtual void Die() override;
 
 protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Death")
@@ -120,12 +91,6 @@ private:
 	void RequestViewInteractMessage(FText InteractMessege);
 
 	void RequestHideInteractMessage();
-
-	/*
-	* 현재 상호작용하고 있는 Actor가 있을 경우 E를 눌려서 상호작용을 한다.
-	*/
-	UPROPERTY(EditAnywhere, Category = "Interact")
-	TObjectPtr<UInputAction> InteracterAction;
 
 	void Interact();
 };

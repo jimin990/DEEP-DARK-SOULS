@@ -31,14 +31,14 @@ void AFLCharacterMonster::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (AbilitySystemComponent)
+	if (ASC)
 	{
-		AbilitySystemComponent->SetNumericAttributeBase(
+		ASC->SetNumericAttributeBase(
 			UFLAttributeSet::GetMaxHealthAttribute(),
 			InitialHealth
 		);
 
-		AbilitySystemComponent->SetNumericAttributeBase(
+		ASC->SetNumericAttributeBase(
 			UFLAttributeSet::GetHealthAttribute(),
 			InitialHealth
 		);
@@ -60,6 +60,12 @@ void AFLCharacterMonster::BeginPlay()
 	}
 }
 
+UAbilitySystemComponent* AFLCharacterMonster::GetAbilitySystemComponent() const
+{
+	return ASC;
+}
+
+/*
 void AFLCharacterMonster::Die()
 {
 	Super::Die();
@@ -92,7 +98,7 @@ void AFLCharacterMonster::Die()
 
 	SetLifeSpan(DestroyDelayAfterDeath);
 }
-
+*/
 void AFLCharacterMonster::ShowHealthBar()
 {
 	if (HealthBarWidgetComponent)

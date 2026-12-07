@@ -5,7 +5,12 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "AbilitySystemComponent.h"
+#include "InputActionValue.h"
 #include "FLPlayerController.generated.h"
+
+class UInputComponent;
+class UFLInputConfigDataAsset;
+class UInputMappingContext;
 
 class UFLPlayerHUDWidget;
 class UFLBossHealthBarWidget;
@@ -30,7 +35,40 @@ protected:
 
 	virtual void OnPossess(APawn* InPawn) override;
 
-    // Widget
+// ===== Input 설정 =====
+public:
+    void InputMove(const FInputActionValue& Value);
+
+    void InputLook(const FInputActionValue& Value);
+
+protected:
+    virtual void SetupInputComponent() override;
+
+private:
+    UPROPERTY(EditAnywhere, Category = "Input")
+    TObjectPtr<UInputMappingContext>  IMC;
+
+    UPROPERTY(EditAnywhere, Category = "Input")
+    TObjectPtr<UInputAction> MoveAction;
+
+    UPROPERTY(EditAnywhere, Category = "Input")
+    TObjectPtr<UInputAction> LookAction;
+
+    UPROPERTY(EditAnywhere, Category = "Input")
+    TObjectPtr<UInputAction> InventoryAction;
+
+    UPROPERTY(EditAnywhere, Category = "Interact")
+    TObjectPtr<UInputAction> InteractAction;
+
+// ===== GAS Input 설정 =====
+public:
+    void AbilityInputPressed(FGameplayTag InputTag);
+
+private:
+    UPROPERTY(EditDefaultsOnly, Category = "Input")
+    TObjectPtr<UFLInputConfigDataAsset> InputConfig;
+
+// ===== Widget =====
 private:
     // HUD Widget
 	UPROPERTY(EditDefaultsOnly, Category = "UI")

@@ -2,28 +2,52 @@
 
 
 #include "Player/FLPlayerController.h"
-#include "UI/FLPlayerHUDWidget.h"
-#include "Characters/FLCharacterBase.h"
-#include "UI/FLBossHealthBarWidget.h"
-#include "AbilitySystemBlueprintLibrary.h"
-#include "AbilitySystemComponent.h"
-#include "GAS/FLAttributeSet.h"
-#include "UI/FLInventoryWidget.h"
+
+#include "Input/FLInputConfigDataAsset.h"
+#include "InputAction.h"
+#include "InputMappingContext.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+
+#include "Characters/FLCharacterPlayer.h"
 #include "Player/FLPlayerState.h"
 #include "Items/FLInventoryComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundBase.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
-#include "UI/FLInventoryWidget_TileView.h"
 
+#include "AbilitySystemBlueprintLibrary.h"
+#include "AbilitySystemComponent.h"
+#include "GAS/FLAttributeSet.h"
+
+#include "UI/FLPlayerHUDWidget.h"
+#include "UI/FLBossHealthBarWidget.h"
+#include "UI/FLInventoryWidget.h"
+#include "UI/FLInventoryWidget_TileView.h"
 #include "UI/InteractMessageWidget.h"
 
 void AFLPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 
+    /*
+    * Input 설정
+    */
+    UEnhancedInputLocalPlayerSubsystem* Subsystem =
+        ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
+
+    if (IsValid(Subsystem) && IsValid(IMC))
+    {
+        Subsystem->AddMappingContext(IMC, 0);
+    }
+
+    /*
+    * Widget 설정
+    */
     HUDWidget = CreateUI(HUDWidgetClass);
+
+    AFLPlayerState* FLPlayerState = GetPlayerState<AFLPlayerState>();
 
     if (HUDWidget)
     {
@@ -32,11 +56,9 @@ void AFLPlayerController::BeginPlay()
         AFLCharacterBase* FLCharacter = Cast<AFLCharacterBase>(GetPawn());
         if (FLCharacter)
         {
-            HUDWidget->InitAbilitySystem(FLCharacter->GetAbilitySystemComponent());
+            HUDWidget->InitAbilitySystem(FLPlayerState->GetAbilitySystemComponent());
         }
     }
-
-    AFLPlayerState* FLPlayerState = GetPlayerState<AFLPlayerState>();
 
     if (FLPlayerState)
     {
@@ -94,12 +116,12 @@ void AFLPlayerController::OnPossess(APawn* InPawn)
 
 	AFLCharacterBase* FLCharacter = Cast<AFLCharacterBase>(InPawn);
 
+    AFLPlayerState* FLPlayerState = GetPlayerState<AFLPlayerState>();
+
 	if (HUDWidget && FLCharacter)
 	{
-		HUDWidget->InitAbilitySystem(FLCharacter->GetAbilitySystemComponent());
+		HUDWidget->InitAbilitySystem(FLPlayerState->GetAbilitySystemComponent());
 	}
-
-    AFLPlayerState* FLPlayerState = GetPlayerState<AFLPlayerState>();
 
     if (HUDWidget && FLPlayerState)
     {
@@ -107,6 +129,110 @@ void AFLPlayerController::OnPossess(APawn* InPawn)
         {
             HUDWidget->InitInventory(InventoryComponent);
         }
+    }
+}
+
+void AFLPlayerController::InputMove(const FInputActionValue& Value)
+{
+    AFLCharacterPlayer* FLPlayer = Cast<AFLCharacterPlayer>(GetPawn());
+
+    if (FLPlayer)
+    {
+        FLPlayer->Move(Value);
+    }
+}
+
+void AFLPlayerController::InputLook(const FInputActionValue& Value)
+{
+    AFLCharacterPlayer* FLPlayer = Cast<AFLCharacterPlayer>(GetPawn());
+
+    if (FLPlayer)
+    {
+        FLPlayer->Look(Value);
+    }
+}
+
+void AFLPlayerController::SetupInputComponent()
+{
+    Super::SetupInputComponent();
+
+    if (!IMC || !MoveAction || !LookAction || !InventoryAction || InteractAction)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Plz insert InputConfig in PlayerController"));
+
+        return;
+    }
+
+    UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(InputComponent);
+
+    if (!EIC)
+    {
+        return;
+    }
+
+    EIC->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AFLPlayerController::InputMove);
+    EIC->BindAction(LookAction, ETriggerEvent::Triggered, this, &AFLPlayerController::InputLook);
+    EIC->BindAction(InteractAction, ETriggerEvent::Started, this, &AFLPlayerController::ToggleInventory);
+
+    // InputConfig를 읽고 태그를 인자로 사용하는 함수로 바인딩
+    if (InputConfig)
+    {
+        for (const FFLInputActionTag& InputActionTag : InputConfig->AbilityInputActions)
+        {
+            if (!InputActionTag.InputAction || !InputActionTag.InputTag.IsValid())
+            {
+                continue;
+            }
+
+            EIC->BindAction(
+                InputActionTag.InputAction,
+                ETriggerEvent::Started,
+                this,
+                &AFLPlayerController::AbilityInputPressed,
+                InputActionTag.InputTag
+            );
+        }
+    }
+}
+
+void AFLPlayerController::AbilityInputPressed(FGameplayTag InputTag)
+{
+    AFLPlayerState* FLPlayerState = GetPlayerState<AFLPlayerState>();
+
+    if (!InputTag.IsValid())
+    {
+        return;
+    }
+
+    UAbilitySystemComponent* ASC = FLPlayerState->GetAbilitySystemComponent();
+    if (!ASC)
+    {
+        return;
+    }
+
+    for (const FGameplayAbilitySpec& Spec : ASC->GetActivatableAbilities())
+    {
+        if (!Spec.DynamicAbilityTags.HasTagExact(InputTag))
+        {
+            continue;
+        }
+
+        const bool bActivated = ASC->TryActivateAbility(Spec.Handle);
+
+        if (!bActivated && InputTag.MatchesTagExact(FGameplayTag::RequestGameplayTag(TEXT("Input.Attack"))))
+        {
+            const FGameplayTag ComboInputTag =
+                FGameplayTag::RequestGameplayTag(TEXT("Event.Attack.Input"));
+
+            FGameplayEventData EventData;
+            EventData.EventTag = ComboInputTag;
+            EventData.Instigator = this;
+            EventData.Target = this;
+
+            ASC->HandleGameplayEvent(ComboInputTag, &EventData);
+        }
+
+        return;
     }
 }
 

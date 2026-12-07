@@ -4,12 +4,18 @@
 
 #include "CoreMinimal.h"
 #include "Characters/FLCharacterBase.h"
+#include "AbilitySystemInterface.h"
 #include "FLCharacterMonster.generated.h"
+
+class UAbilitySystemComponent;
+class UGameplayEffect;
+class UFLAbilitySetPrimaryDataAsset;
+class UFLAttributeSet;
 
 class UWidgetComponent;
 
 UCLASS()
-class PROJECTFL_API AFLCharacterMonster : public AFLCharacterBase
+class PROJECTFL_API AFLCharacterMonster : public AFLCharacterBase, public IAbilitySystemInterface
 {
 	GENERATED_BODY()
 
@@ -19,12 +25,31 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
+	// GameAbilitySystem
+public:
+	virtual UAbilitySystemComponent*
+		GetAbilitySystemComponent() const override;
+
+private:
+	UPROPERTY()
+	TObjectPtr<UAbilitySystemComponent> ASC;
+
+	UPROPERTY()
+	TObjectPtr<UFLAttributeSet> FLAttributeSet;
+
+	UPROPERTY(EditAnywhere, Category = "GAS|Abilities")
+	TObjectPtr<UFLAbilitySetPrimaryDataAsset> AbilitySet;
+
+	// ±âº» Effects
+	UPROPERTY(EditDefaultsOnly, Category = "GAS|Effects")
+	TArray<TSubclassOf<UGameplayEffect>> StartupEffects;
+
 public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI")
 	TObjectPtr<UWidgetComponent> HealthBarWidgetComponent;
 
 public:
-	virtual void Die() override;
+	//virtual void Die() override;
 
 protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Death")
